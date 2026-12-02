@@ -4,6 +4,7 @@ import com.chaintrace.audit.AuditEvent;
 import com.chaintrace.audit.AuditService;
 import com.chaintrace.auth.CustomerSession;
 import com.chaintrace.company.CompanyConfig;
+import com.chaintrace.company.OwnerNameMasking;
 import com.chaintrace.exception.InvalidProductIdException;
 import com.chaintrace.exception.ProductNotFoundException;
 import com.chaintrace.integration.CompanyDataProvider;
@@ -22,7 +23,8 @@ import java.util.List;
  *   1. validate the ID format (IMEI / VIN rules from the company's config)
  *   2. read the product from the company's database  -> 404 if unknown
  *   3. read its ownership rows from the company's database
- *   4. build the ordered chain and derived facts (current owner, warranty status)
+ *   4. build the ordered chain and derived facts (current owner, warranty status),
+ *      masking owner names if the company's config says so
  *   5. write an audit entry (no ownership data, just who/what/when)
  */
 @Service
@@ -57,7 +59,12 @@ public class VerificationService {
 
         LocalDate today = LocalDate.now(clock);
         List<OwnershipRecord> records = companyData.findOwnershipHistory(company, productId);
-        List<OwnerEntry> owners = OwnershipChainBuilder.build(records, today);
+        // Mask names on the way out if the company's YAML asks for it. The company's data is
+        // untouched, and the CSV certificate is built from this response, so it follows too.
+        OwnerNameMasking masking = company.ownerNameMasking();
+        List<OwnerEntry> owners = OwnershipChainBuilder.build(records, today).stream()
+                .map(owner -> owner.withOwnerName(masking.apply(owner.ownerName(), owner.current())))
+                .toList();
 
         String currentOwner = owners.isEmpty() ? null : owners.get(owners.size() - 1).ownerName();
         int previousOwners = Math.max(0, owners.size() - 1);

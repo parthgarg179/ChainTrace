@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+# Test-only company whose database cannot be reached (the H2 file does not
+# exist and IFEXISTS=TRUE stops H2 from creating it). Used to prove SPEC N5:
+# ChainTrace still starts, and a lookup returns 503 COMPANY_DATA_UNAVAILABLE.
+# There is no mock data for it, so the seeder skips it.
+# ---------------------------------------------------------------------------
+id: broken-company
+displayName: Broken Company (test)
+productType: CAR
+idLabel: VIN
+idPattern: "^[A-HJ-NPR-Z0-9]{17}$"
+luhnCheck: false
+apiKey: broken-company-test-key
+
+passwordEncoding: SHA256
+
+datasource:
+  url: "jdbc:h2:file:./target/no-such-dir/missing-db;IFEXISTS=TRUE"
+  username: sa
+  password: ""
+
+queries:
+  login: >
+    SELECT id AS customer_id, name AS full_name, pw AS password_hash FROM users WHERE email = :email
+  product: >
+    SELECT model FROM products WHERE id = :id
+  ownership: >
+    SELECT owner AS owner_name, bought AS purchase_date FROM owners WHERE product_id = :id

@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
  * @param passwordEncoding how the company stores customer passwords
  * @param datasource       connection to the company's own (read-only) database
  * @param queries          the three SELECTs that translate the company's tables into ChainTrace's format
+ * @param ownerNameMasking optional: how much of the owners' names to show; NONE when left out of the YAML
  */
 public record CompanyConfig(
         String id,
@@ -29,7 +30,15 @@ public record CompanyConfig(
         String apiKey,
         PasswordEncoding passwordEncoding,
         DataSourceSettings datasource,
-        Queries queries) {
+        Queries queries,
+        OwnerNameMasking ownerNameMasking) {
+
+    /** Compact constructor: a company that doesn't mention masking keeps today's behaviour (full names). */
+    public CompanyConfig {
+        if (ownerNameMasking == null) {
+            ownerNameMasking = OwnerNameMasking.NONE;
+        }
+    }
 
     /** JDBC details of the company's database. */
     public record DataSourceSettings(String url, String username, String password) {

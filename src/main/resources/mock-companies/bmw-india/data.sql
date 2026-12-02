@@ -4,7 +4,9 @@ INSERT INTO account_holders (acc_no, first_name, last_name, login_email, passwor
  ('BI1001', 'Karan',  'Singh', 'karan@bmw.demo',  'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'PB'),
  ('BI1002', 'Meera',  'Joshi', 'meera@bmw.demo',  'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'MH'),
  ('BI1003', 'Vikram', 'Rao',   'vikram@bmw.demo', 'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'KA'),
- ('BI1004', 'Ananya', 'Das',   'ananya@bmw.demo', 'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'WB');
+ ('BI1004', 'Ananya', 'Das',   'ananya@bmw.demo', 'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'WB'),
+ -- presenter's demo account (password demo123)
+ ('BI1005', 'Parth',  'Garg',  'parth@gmail.com', 'd3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791', 'DL');
 
 INSERT INTO vehicles (vin, make_model, variant, fuel_type, manufactured_on, warranty_valid_till, first_registered_state, accident_reported, open_recall) VALUES
  -- three owners, warranty expired

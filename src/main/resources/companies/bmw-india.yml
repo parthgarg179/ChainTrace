@@ -14,6 +14,11 @@
 #   ownership -> owner_name, purchase_date, channel,
 #                location                                   (param :id)
 # All queries are read-only and use named parameters, never string building.
+#
+# Optional settings:
+#   ownerNameMasking -> NONE (default: all names in full),
+#                       CURRENT_OWNER_ONLY (previous owners shown as "P**** S*****"),
+#                       FULL_MASK (every owner masked). Applies to the JSON and the CSV.
 # The company's own schema (split names, transfer codes, recall campaigns)
 # is translated into these standard columns by the SQL below.
 # ---------------------------------------------------------------------------
@@ -27,6 +32,9 @@ luhnCheck: false
 apiKey: bmw-demo-key-2b81e4
 
 passwordEncoding: SHA256
+
+# Previous owners are shown masked ("M**** J****"); the current owner is shown in full.
+ownerNameMasking: CURRENT_OWNER_ONLY
 
 datasource:
   url: "jdbc:h2:mem:bmw_india;DB_CLOSE_DELAY=-1"

@@ -19,7 +19,7 @@ spring:
   # Browse the in-memory databases at http://localhost:8080/h2-console
   #   ChainTrace:    jdbc:h2:mem:chaintrace
   #   BMW India:     jdbc:h2:mem:bmw_india
-  # (user: sa, password: empty)
+  # (user: sa, password: empty). The tests also create jdbc:h2:mem:second_company.
   h2:
     console:
       enabled: true
@@ -27,12 +27,14 @@ spring:
 
 chaintrace:
   # One YAML file per licensed company. Adding a company = adding a file, not code.
+  # The app ships with BMW India only; the tests also scan src/test/resources/companies.
   companies-location: "classpath:companies/*.yml"
 
   # How long a customer's login token stays valid.
   session-ttl-minutes: 30
 
   demo:
-    # Creates and fills the two mock company databases at startup.
+    # Creates and fills the mock company databases at startup (BMW India; in tests also
+    # the test-only second company). Companies without a mock-companies/<id>/ folder are skipped.
     # A real deployment sets this to false: the company's database already exists.
     seed-mock-companies: true

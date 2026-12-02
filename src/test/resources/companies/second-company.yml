@@ -1,32 +1,53 @@
 # ---------------------------------------------------------------------------
-# Test-only company. It exists so the tests can prove that a login token from
-# one licensed company is rejected on another company's licence key.
-# It reuses the BMW India mock database; only the id and licence key differ.
-# Loaded only by the tests (they scan classpath*:companies/*.yml).
+# Test-only company (loaded only by the tests, which scan classpath*:companies/*.yml).
+#
+# It is a phone maker whose database is designed completely differently from
+# BMW India's (different tables and columns, IMEI with Luhn check, BCrypt
+# passwords). The tests run the same lookup flow against both companies to show
+# that adding a company needs only a YAML file, no Java (SPEC N6). It is also
+# used to prove that one company's token is rejected on another company's key.
+# Its mock database is in src/test/resources/mock-companies/second-company/.
 # ---------------------------------------------------------------------------
 id: second-company
 displayName: Second Company (test)
-productType: CAR
-idLabel: VIN
-idPattern: "^[A-HJ-NPR-Z0-9]{17}$"
-luhnCheck: false
+productType: SMARTPHONE
+idLabel: IMEI
+idHint: "15-digit IMEI."
+idPattern: "^[0-9]{15}$"
+luhnCheck: true
 apiKey: second-company-test-key
 
-passwordEncoding: SHA256
+passwordEncoding: BCRYPT
 
 datasource:
-  url: "jdbc:h2:mem:bmw_india;DB_CLOSE_DELAY=-1"
+  url: "jdbc:h2:mem:second_company;DB_CLOSE_DELAY=-1"
   username: sa
   password: ""
 
 queries:
   login: >
-    SELECT acc_no AS customer_id, first_name || ' ' || last_name AS full_name,
-           password_sha256 AS password_hash
-    FROM account_holders WHERE LOWER(login_email) = LOWER(:email)
+    SELECT user_ref   AS customer_id,
+           user_name  AS full_name,
+           pw_bcrypt  AS password_hash
+    FROM app_users
+    WHERE LOWER(email_addr) = LOWER(:email)
+
   product: >
-    SELECT make_model AS model FROM vehicles WHERE vin = :id
+    SELECT handset_name  AS model,
+           built_on      AS manufacture_date,
+           guarantee_end AS warranty_expiry,
+           market        AS sold_in,
+           CASE WHEN blacklisted THEN 'Reported stolen' END AS alert,
+           storage_gb
+    FROM handsets
+    WHERE imei_no = :id
+
   ownership: >
-    SELECT a.first_name || ' ' || a.last_name AS owner_name, t.transfer_date AS purchase_date
-    FROM title_transfers t JOIN account_holders a ON a.acc_no = t.to_acc_no
-    WHERE t.vin = :id ORDER BY t.transfer_date
+    SELECT u.user_name    AS owner_name,
+           o.acquired_on  AS purchase_date,
+           o.how_acquired AS channel,
+           o.city         AS location
+    FROM handset_owners o
+    JOIN app_users u ON u.user_ref = o.user_ref
+    WHERE o.imei_no = :id
+    ORDER BY o.acquired_on

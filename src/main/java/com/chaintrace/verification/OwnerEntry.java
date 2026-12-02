@@ -26,4 +26,10 @@ public record OwnerEntry(
         String channel,
         String location,
         Map<String, Object> details) {
+
+    /** Same entry with a different name shown (used to apply the company's masking rule). */
+    public OwnerEntry withOwnerName(String shownName) {
+        return new OwnerEntry(sequence, shownName, purchaseDate, ownedUntil, ownershipDays, current,
+                channel, location, details);
+    }
 }

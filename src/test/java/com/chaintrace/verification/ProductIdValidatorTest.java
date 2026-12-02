@@ -17,7 +17,7 @@ class ProductIdValidatorTest {
 
     private static CompanyConfig company(String pattern, boolean luhn, String label) {
         return new CompanyConfig("test", "Test Co", ProductType.OTHER, label, null, pattern, luhn,
-                "key", PasswordEncoding.SHA256, null, null);
+                "key", PasswordEncoding.SHA256, null, null, null);
     }
 
     @Test

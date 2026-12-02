@@ -1,11 +1,8 @@
 package com.chaintrace;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,15 +15,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end tests through the real HTTP layer, against the BMW India mock database.
- * The tests also load a second, test-only company (src/test/resources/companies)
- * to prove that one company's login token is rejected on another company's key.
+ * The cross-company test uses the test-only second company (src/test/resources/companies).
  */
-@SpringBootTest(properties = "chaintrace.companies-location=classpath*:companies/*.yml")
-@AutoConfigureMockMvc
+@ChainTraceIntegrationTest
 class ChainTraceApiIntegrationTest {
 
-    private static final String BMW_KEY = "bmw-demo-key-2b81e4";
-    private static final String SECOND_COMPANY_KEY = "second-company-test-key";
+    private static final String BMW_KEY = ApiTestSupport.BMW_KEY;
+    private static final String SECOND_COMPANY_KEY = ApiTestSupport.SECOND_COMPANY_KEY;
 
     @Autowired
     private MockMvc mvc;
@@ -35,14 +30,7 @@ class ChainTraceApiIntegrationTest {
     private ObjectMapper json;
 
     private String login(String apiKey, String email) throws Exception {
-        String body = mvc.perform(post("/api/v1/auth/login")
-                        .header("X-ChainTrace-Key", apiKey)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"demo123\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        JsonNode node = json.readTree(body);
-        return node.get("token").asText();
+        return ApiTestSupport.login(mvc, json, apiKey, email);
     }
 
     @Test
@@ -57,7 +45,7 @@ class ChainTraceApiIntegrationTest {
                 .andExpect(jsonPath("$.product.model").value("BMW 3 Series Gran Limousine"))
                 .andExpect(jsonPath("$.product.warrantyStatus").value("EXPIRED"))
                 .andExpect(jsonPath("$.owners", hasSize(3)))
-                .andExpect(jsonPath("$.owners[0].ownerName").value("Meera Joshi"))
+                .andExpect(jsonPath("$.owners[0].ownerName").value("M**** J****")) // BMW masks previous owners
                 .andExpect(jsonPath("$.currentOwner").value("Karan Singh"))
                 .andExpect(jsonPath("$.previousOwnerCount").value(2));
     }
@@ -140,7 +128,7 @@ class ChainTraceApiIntegrationTest {
 
     @Test
     void tokenFromAnotherCompanyIsRejected() throws Exception {
-        String otherToken = login(SECOND_COMPANY_KEY, "karan@bmw.demo");
+        String otherToken = login(SECOND_COMPANY_KEY, "asha@second.test");
 
         mvc.perform(get("/api/v1/products/WBA5R1C0XK8B45210/history")
                         .header("X-ChainTrace-Key", BMW_KEY)
